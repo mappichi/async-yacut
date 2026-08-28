@@ -45,7 +45,7 @@ async def get_url_and_upload_file(session, file):
         }
     ) as response:
         href = (await response.json())['href']
-    async with session.put(href, data=file.stream) as response:
+    async with session.put(href, data=file.read()) as response:
         location = response.headers['Location']
         location = urllib.parse.unquote(location)
         location = location.replace('/disk', '')

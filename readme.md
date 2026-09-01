@@ -3,11 +3,11 @@
 Клонировать репозиторий и перейти в него в командной строке:
 
 ```
-git clone 
+git clone https://github.com/mappichi/async-yacut.git
 ```
 
 ```
-cd yacut
+cd async-yacut
 ```
 
 Cоздать и активировать виртуальное окружение:
@@ -38,13 +38,12 @@ python3 -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-Создать в директории проекта файл .env с четыремя переменными окружения:
+Создать в директории проекта файл .env с переменными окружения:
 
 ```
-FLASK_APP=yacut
-FLASK_ENV=development
-SECRET_KEY=your_secret_key
-DB=sqlite:///db.sqlite3
+FLASK_DEBUG=1
+SECRET_KEY='your-secret-key'
+DISK_TOKEN='your-yandex-disk-token'
 ```
 
 Создать базу данных и применить миграции:
@@ -56,5 +55,16 @@ flask db upgrade
 Запустить проект:
 
 ```
-flask run
+flask --app=yacut run
 ```
+
+### Автор:
+
+Анна Балашкина. [Github](github.com/mappichi). [Почта](mappichi@yandex.ru)
+
+### Стек технологий:
+
+– Python 3.12 ;
+– Flask 3.0 ;
+– Jinja2 3.1 ;
+– SQLAlchemy 2.0

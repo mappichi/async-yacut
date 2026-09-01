@@ -3,11 +3,16 @@ from flask_wtf.file import MultipleFileField
 from wtforms import StringField, SubmitField, URLField
 from wtforms.validators import DataRequired, Length, Optional, Regexp, URL
 
+from settings import (
+    MAX_ORIGINAL_LENGTH, MAX_SHORT_LENGTH, VALID_SHORT_CHARACTERS
+)
+
 
 class MainForm(FlaskForm):
     original_link = URLField(
         'Длинная ссылка',
         validators=[
+            Length(max=MAX_ORIGINAL_LENGTH),
             DataRequired(message='Обязательное поле'),
             URL(require_tld=True, message='Невалидная длинная ссылка')
         ]
@@ -15,10 +20,10 @@ class MainForm(FlaskForm):
     custom_id = StringField(
         'Ваш вариант короткой ссылки',
         validators=[
-            Length(1, 16),
+            Length(max=MAX_SHORT_LENGTH),
             Optional(),
             Regexp(
-                r'^[A-Za-z0-9]+$',
+                VALID_SHORT_CHARACTERS,
                 message='Используйте только латинские буквы и цифры'
             )
         ]

@@ -6,32 +6,25 @@ import aiohttp
 from . import app
 
 
-API_HOST = 'https://cloud-api.yandex.net/'
-API_VERSION = 'v1'
+API_HOST = app.config['API_HOST']
+API_VERSION = app.config['API_VERSION']
 REQUEST_UPLOAD_URL = f'{API_HOST}{API_VERSION}/disk/resources/upload'
 DOWNLOAD_LINK_URL = f'{API_HOST}{API_VERSION}/disk/resources/download'
 AUTH_HEADERS = {'Authorization': f'OAuth {app.config["DISK_TOKEN"]}'}
 
 
 async def async_upload_files_and_get_urls(files):
-    if files is not None:
-        tasks = []
-        async with aiohttp.ClientSession() as session:
-            for file in files:
-                tasks.append(
-                    asyncio.ensure_future(
-                        get_url_and_upload_file(session, file)
-                    )
-                )
-            locations = await asyncio.gather(*tasks)
-            tasks = []
-            for location in locations:
-                tasks.append(
-                    asyncio.ensure_future(
-                        get_download_link(session, location)
-                    )
-                )
-            download_links = await asyncio.gather(*tasks)
+    async with aiohttp.ClientSession() as session:
+        tasks = [
+            asyncio.ensure_future(get_url_and_upload_file(session, file))
+            for file in files
+        ]
+        locations = await asyncio.gather(*tasks)
+        tasks = [
+            asyncio.ensure_future(get_download_link(session, location))
+            for location in locations
+        ]
+        download_links = await asyncio.gather(*tasks)
     return download_links
 
 

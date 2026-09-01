@@ -17,26 +17,15 @@
               <div>
                 <div>
                   {{ form.files(class="form-control form-control-lg py-2 mb-3", placeholder=form.files.label.text) }}
-                  {% if form.files.errors %}
-                    <p><span style="color:red">
-                      {% for error in form.files.errors %}
-                        {{ error }}
-                      {% endfor %}
-                    </span></p>
-                  {% endif %}
+                  <p><span style="color:red">
+                    {% for error in form.files.errors %}
+                      {{ error }}
+                    {% endfor %}
+                  </span></p>
                 </div>
                 {{ form.submit(class="btn btn-primary") }}
               </div>
             </form>
-            <p class="py-3 mb-3">
-              {% with messages = get_flashed_messages() %}
-                {% if messages %}
-                  {% for message in messages %}
-                    {{ message }}
-                  {% endfor %}
-                {% endif %}
-              {% endwith %}
-            </p>
           </div>
           <div class="col-sm">
           </div>
@@ -47,24 +36,22 @@
           <div class="col-sm">
           </div>
           <div class="col-sm">
-            {% if files_and_short_links %}
-              <div class="container">
-                <div class="row">
-                  <div class="col-sm">
-                  </div>
-                  <div class="col-sm">
-                    {% for file in files_and_short_links %}
-                      <div class="d-flex justify-content-between py-2 border-bottom">
-                        <span>{{ file.filename }}</span>
-                        <a class="ms-3" href="{{ file.short_link }}">{{ file.short_link }}</a>
-                      </div>
-                   {% endfor %}
-                  </div>
-                  <div class="col-sm">
-                  </div>
+            <div class="container">
+              <div class="row">
+                <div class="col-sm">
+                </div>
+                <div class="col-sm">
+                  {% for file in files_and_short_links %}
+                    <div class="d-flex justify-content-between py-2 border-bottom">
+                      <span>{{ file.filename }}</span>
+                      <a class="ms-3" href="{{ file.short_link }}">{{ file.short_link }}</a>
+                    </div>
+                  {% endfor %}
+                </div>
+                <div class="col-sm">
                 </div>
               </div>
-            {% endif %}
+            </div>
           </div>
           <div class="col-sm">
           </div>

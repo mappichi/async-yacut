@@ -4,7 +4,8 @@ from wtforms import StringField, SubmitField, URLField
 from wtforms.validators import DataRequired, Length, Optional, Regexp, URL
 
 from settings import (
-    MAX_ORIGINAL_LENGTH, MAX_SHORT_LENGTH, VALID_SHORT_CHARACTERS
+    MAX_ORIGINAL_LENGTH, MAX_SHORT_LENGTH, SHORT_PATTERN,
+    SHORT_PATTERN_MESSAGE_ERROR
 )
 
 
@@ -23,8 +24,8 @@ class MainForm(FlaskForm):
             Length(max=MAX_SHORT_LENGTH),
             Optional(),
             Regexp(
-                VALID_SHORT_CHARACTERS,
-                message='Используйте только латинские буквы и цифры'
+                SHORT_PATTERN,
+                message=SHORT_PATTERN_MESSAGE_ERROR
             )
         ]
     )

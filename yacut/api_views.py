@@ -9,10 +9,10 @@ from .models import URLMap
 
 @app.route('/api/id/<string:short>/', methods=['GET'])
 def get_original_link(short):
-    urlmap = URLMap.get_by_short(short)
-    if urlmap is None:
+    url_map = URLMap.get(short)
+    if url_map is None:
         raise InvalidAPIUsage('Указанный id не найден', HTTPStatus.NOT_FOUND)
-    return jsonify({'url': urlmap.original})
+    return jsonify({'url': url_map.original})
 
 
 @app.route('/api/id/', methods=['POST'])
@@ -22,16 +22,14 @@ def create_short_link():
         raise InvalidAPIUsage('Отсутствует тело запроса')
     if 'url' not in data:
         raise InvalidAPIUsage('"url" является обязательным полем!')
-    if 'custom_id' not in data or data['custom_id'] == '':
-        data['custom_id'] = URLMap.get_unique_short()
     try:
-        short_link = URLMap.get_short_link(
+        url_map = URLMap.create(
             original=data['url'],
-            short=data['custom_id']
+            short=data.get('custom_id')
         )
-    except ValueError as error:
+    except Exception as error:
         raise InvalidAPIUsage(str(error))
     return jsonify({
         'url': data['url'],
-        'short_link': short_link
+        'short_link': url_map.get_short_link()
     }), HTTPStatus.CREATED

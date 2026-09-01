@@ -7,7 +7,8 @@ from flask import url_for
 from yacut import db
 from settings import (
     MAX_GENERATED_ATTEMPTS, MAX_GENERATED_SHORT_LENGTH, MAX_ORIGINAL_LENGTH,
-    MAX_SHORT_LENGTH, RESERVED_LINK, SHORT_CHARACTERS, VALID_SHORT_CHARACTERS
+    MAX_SHORT_LENGTH, REDIRECT_ENDPOINT, RESERVED_SHORT, SHORT_CHARACTERS,
+    SHORT_PATTERN
 )
 
 
@@ -19,52 +20,47 @@ class URLMap(db.Model):
     )
     timestamp = db.Column(db.DateTime, default=datetime.utcnow)
 
-    @classmethod
-    def get_unique_short(cls, length=MAX_GENERATED_SHORT_LENGTH):
+    @staticmethod
+    def get_unique_short():
         for _ in range(MAX_GENERATED_ATTEMPTS):
-            short = ''.join(choices(SHORT_CHARACTERS, k=length))
-            try:
-                return cls.validate_short(short)
-            except ValueError:
+            short = ''.join(choices(
+                SHORT_CHARACTERS, k=MAX_GENERATED_SHORT_LENGTH)
+            )
+            if URLMap.get(short) or short == RESERVED_SHORT:
                 continue
-        raise RuntimeError('Не удалось сгенерировать уникальный короткий URL.')
+            return short
+        raise RuntimeError(
+            'Не удалось сгенерировать уникальный короткий URL.\n'
+            f'{MAX_GENERATED_ATTEMPTS} попыток'
+        )
 
-    @classmethod
-    def get_by_short(cls, short):
-        return cls.query.filter_by(short=short).first()
+    @staticmethod
+    def get(short):
+        return URLMap.query.filter_by(short=short).first()
 
-    @classmethod
-    def validate_short(cls, short):
-        if cls.get_by_short(short):
+    @staticmethod
+    def create(original, short=None):
+        if not short:
+            short = URLMap.get_unique_short()
+        elif URLMap.get(short) or short == RESERVED_SHORT:
             raise ValueError(
                 'Предложенный вариант короткой ссылки уже существует.'
             )
-        if short == RESERVED_LINK:
-            raise ValueError(
-                'Предложенный вариант короткой ссылки уже существует.'
-            )
-        if len(short) > MAX_SHORT_LENGTH:
+        elif (
+            len(short) > MAX_SHORT_LENGTH
+            or not re.fullmatch(SHORT_PATTERN, short)
+        ):
             raise ValueError('Указано недопустимое имя для короткой ссылки')
-        if not re.fullmatch(VALID_SHORT_CHARACTERS, short):
-            raise ValueError('Указано недопустимое имя для короткой ссылки')
-        return short
-
-    @classmethod
-    def create(cls, original, short=None):
-        if short is None:
-            short = cls.get_unique_short()
-        else:
-            short = cls.validate_short(short)
-        urlmap = cls(original=original, short=short)
-        db.session.add(urlmap)
+        if len(original) > MAX_ORIGINAL_LENGTH:
+            raise ValueError('Указана невалидная длинная ссылка')
+        url_map = URLMap(original=original, short=short)
+        db.session.add(url_map)
         db.session.commit()
-        return urlmap
+        return url_map
 
-    @classmethod
-    def get_short_link(cls, original, short=None):
-        urlmap = cls.create(original=original, short=short)
+    def get_short_link(self):
         return url_for(
-            'redirect',
-            short=urlmap.short,
+            REDIRECT_ENDPOINT,
+            short=self.short,
             _external=True
         )

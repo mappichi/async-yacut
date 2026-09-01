@@ -38,11 +38,9 @@ python3 -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-Создать в директории проекта файл .env с переменными окружения:
+Создать в директории проекта файл .env с переменной окружения:
 
 ```
-FLASK_DEBUG=1
-SECRET_KEY='your-secret-key'
 DISK_TOKEN='your-yandex-disk-token'
 ```
 

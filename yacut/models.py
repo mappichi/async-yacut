@@ -26,36 +26,46 @@ class URLMap(db.Model):
             short = ''.join(choices(
                 SHORT_CHARACTERS, k=MAX_GENERATED_SHORT_LENGTH)
             )
-            if URLMap.get(short) or short == RESERVED_SHORT:
-                continue
-            return short
+            if URLMap.is_short_available(short):
+                return short
         raise RuntimeError(
             'Не удалось сгенерировать уникальный короткий URL.\n'
-            f'{MAX_GENERATED_ATTEMPTS} попыток'
+            f'Количество попыток: {MAX_GENERATED_ATTEMPTS}'
         )
+
+    @staticmethod
+    def is_short_available(short):
+        return URLMap.get(short) is None and short != RESERVED_SHORT
 
     @staticmethod
     def get(short):
         return URLMap.query.filter_by(short=short).first()
 
     @staticmethod
-    def create(original, short=None):
+    def create(original, short=None, validate=True, commit=True):
         if not short:
             short = URLMap.get_unique_short()
-        elif URLMap.get(short) or short == RESERVED_SHORT:
+        elif not URLMap.is_short_available(short):
             raise ValueError(
                 'Предложенный вариант короткой ссылки уже существует.'
             )
-        elif (
-            len(short) > MAX_SHORT_LENGTH
-            or not re.fullmatch(SHORT_PATTERN, short)
-        ):
-            raise ValueError('Указано недопустимое имя для короткой ссылки')
-        if len(original) > MAX_ORIGINAL_LENGTH:
-            raise ValueError('Указана невалидная длинная ссылка')
+        elif validate:
+            if (
+                len(short) > MAX_SHORT_LENGTH
+                or not re.fullmatch(SHORT_PATTERN, short)
+            ):
+                raise ValueError(
+                    'Указано недопустимое имя для короткой ссылки'
+                )
+            if len(original) > MAX_ORIGINAL_LENGTH:
+                raise ValueError(
+                    'Указана невалидная длинная ссылка.\n'
+                    f'Максимальное количество символов: {MAX_ORIGINAL_LENGTH}'
+                )
         url_map = URLMap(original=original, short=short)
         db.session.add(url_map)
-        db.session.commit()
+        if commit:
+            db.session.commit()
         return url_map
 
     def get_short_link(self):

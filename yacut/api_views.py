@@ -27,7 +27,7 @@ def create_short_link():
             original=data['url'],
             short=data.get('custom_id')
         )
-    except Exception as error:
+    except (RuntimeError, ValueError) as error:
         raise InvalidAPIUsage(str(error))
     return jsonify({
         'url': data['url'],

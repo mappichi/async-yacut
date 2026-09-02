@@ -17,9 +17,10 @@ def index_view():
     try:
         url_map = URLMap.create(
             original=form.original_link.data,
-            short=form.custom_id.data
+            short=form.custom_id.data,
+            validate=False
         )
-    except Exception as error:
+    except (RuntimeError, ValueError) as error:
         flash(str(error))
         return render_template('index.html', form=form)
     return render_template(
@@ -50,12 +51,16 @@ async def files_view():
             {
                 'filename': file.filename,
                 'short_link': URLMap.create(
-                    original=download_link
+                    original=download_link,
+                    validate=False,
+                    commit=index == len(form.files.data) - 1
                 ).get_short_link()
             }
-            for file, download_link in zip(form.files.data, download_links)
+            for index, (file, download_link) in enumerate(
+                zip(form.files.data, download_links)
+            )
         ]
-    except Exception as error:
+    except (RuntimeError, ValueError) as error:
         flash(str(error))
         return render_template('files.html', form=form)
     return render_template(

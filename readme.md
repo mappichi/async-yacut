@@ -41,7 +41,7 @@ pip install -r requirements.txt
 Создать в директории проекта файл .env с переменной окружения:
 
 ```
-DISK_TOKEN='your-yandex-disk-token'
+DISK_TOKEN=your-yandex-disk-token
 ```
 
 Создать базу данных и применить миграции:
